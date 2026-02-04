@@ -1,0 +1,394 @@
+-- TITIOFERA HUB | PVP PROFESSIONAL
+-- OWNER: 5521172939
+-- OWNER KEY: fera
+
+---------------- SERVICES ----------------
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local Camera = workspace.CurrentCamera
+local LP = Players.LocalPlayer
+
+---------------- CONFIG ----------------
+local OWNER_ID = 5521172939
+local OWNER_KEY = "fera"
+
+---------------- MEMORY ----------------
+local Keys = {}
+local Banned = {}
+local KeyUsed = nil
+
+---------------- THEME ----------------
+local C_BG = Color3.fromRGB(18,18,18)
+local C_PANEL = Color3.fromRGB(25,25,25)
+local C_BTN = Color3.fromRGB(40,40,40)
+local C_ACCENT = Color3.fromRGB(255,170,0)
+local C_TEXT = Color3.fromRGB(255,255,255)
+
+local function round(o,r)
+	local c = Instance.new("UICorner",o)
+	c.CornerRadius = UDim.new(0,r)
+end
+
+---------------- GUI ROOT ----------------
+local gui = Instance.new("ScreenGui",game.CoreGui)
+gui.Name = "TITIOFERA_HUB"
+gui.ResetOnSpawn = false
+
+---------------- BAN CHECK ----------------
+if Banned[LP.UserId] then
+	LP:Kick("Você foi banido do TITIOFERA HUB")
+	return
+end
+
+--------------------------------------------------
+-- KEY SYSTEM
+--------------------------------------------------
+local unlocked = false
+
+local keyFrame = Instance.new("Frame",gui)
+keyFrame.Size = UDim2.new(0,260,0,140)
+keyFrame.Position = UDim2.new(.5,-130,.5,-70)
+keyFrame.BackgroundColor3 = C_BG
+round(keyFrame,10)
+
+local title = Instance.new("TextLabel",keyFrame)
+title.Size = UDim2.new(1,0,0,28)
+title.Text = "TITIOFERA HUB"
+title.Font = Enum.Font.GothamBold
+title.TextColor3 = C_ACCENT
+title.BackgroundTransparency = 1
+
+local keyBox = Instance.new("TextBox",keyFrame)
+keyBox.Size = UDim2.new(1,-30,0,28)
+keyBox.Position = UDim2.new(0,15,0,45)
+keyBox.PlaceholderText = "Digite a Key"
+keyBox.BackgroundColor3 = C_BTN
+keyBox.TextColor3 = C_TEXT
+round(keyBox,6)
+
+local keyBtn = Instance.new("TextButton",keyFrame)
+keyBtn.Size = UDim2.new(1,-30,0,28)
+keyBtn.Position = UDim2.new(0,15,0,85)
+keyBtn.Text = "ENTRAR"
+keyBtn.BackgroundColor3 = C_ACCENT
+keyBtn.TextColor3 = Color3.fromRGB(20,20,20)
+keyBtn.Font = Enum.Font.GothamBold
+round(keyBtn,6)
+
+keyBtn.MouseButton1Click:Connect(function()
+	local k = keyBox.Text
+	if ((k == OWNER_KEY and LP.UserId == OWNER_ID) or (Keys[k] and Keys[k] > os.time()))
+		and (not KeyUsed or KeyUsed == LP.UserId) then
+		unlocked = true
+		KeyUsed = LP.UserId
+		keyFrame:Destroy()
+	else
+		keyBtn.Text = "KEY INVÁLIDA"
+	end
+end)
+
+repeat task.wait() until unlocked
+
+--------------------------------------------------
+-- OPEN BUTTON
+--------------------------------------------------
+local openBtn = Instance.new("TextButton",gui)
+openBtn.Size = UDim2.new(0,140,0,36)
+openBtn.Position = UDim2.new(0,15,0.5,-18)
+openBtn.Text = "🔥 TITIOFERA HUB"
+openBtn.BackgroundColor3 = C_PANEL
+openBtn.TextColor3 = C_TEXT
+openBtn.Font = Enum.Font.GothamBold
+round(openBtn,6)
+
+--------------------------------------------------
+-- MAIN PANEL
+--------------------------------------------------
+local hub = Instance.new("Frame",gui)
+hub.Size = UDim2.new(0,320,0,420)
+hub.Position = UDim2.new(.5,-160,.5,-210)
+hub.BackgroundColor3 = C_PANEL
+hub.Visible = false
+hub.Active = true
+hub.Draggable = true
+round(hub,10)
+
+openBtn.MouseButton1Click:Connect(function()
+	hub.Visible = true
+	openBtn.Visible = false
+end)
+
+local closeBtn = Instance.new("TextButton",hub)
+closeBtn.Size = UDim2.new(0,30,0,30)
+closeBtn.Position = UDim2.new(1,-35,0,5)
+closeBtn.Text = "✕"
+closeBtn.BackgroundTransparency = 1
+closeBtn.TextColor3 = C_TEXT
+closeBtn.Font = Enum.Font.GothamBold
+closeBtn.MouseButton1Click:Connect(function()
+	hub.Visible = false
+	openBtn.Visible = true
+end)
+
+--------------------------------------------------
+-- STATUS
+--------------------------------------------------
+local status = Instance.new("TextLabel",hub)
+status.Size = UDim2.new(1,0,0,24)
+status.Position = UDim2.new(0,0,0,36)
+status.BackgroundTransparency = 1
+status.Text = "SCRIPT: ON"
+status.TextColor3 = C_ACCENT
+status.Font = Enum.Font.GothamBold
+status.TextSize = 13
+
+--------------------------------------------------
+-- CATEGORIES
+--------------------------------------------------
+local function catButton(text,y)
+	local b = Instance.new("TextButton",hub)
+	b.Size = UDim2.new(0,90,0,28)
+	b.Position = UDim2.new(0,10,y,0)
+	b.Text = text
+	b.BackgroundColor3 = C_BTN
+	b.TextColor3 = C_TEXT
+	b.Font = Enum.Font.GothamBold
+	round(b,6)
+	return b
+end
+
+local function container()
+	local f = Instance.new("Frame",hub)
+	f.Size = UDim2.new(1,-120,1,-70)
+	f.Position = UDim2.new(0,110,0,70)
+	f.BackgroundTransparency = 1
+	f.Visible = false
+	local l = Instance.new("UIListLayout",f)
+	l.Padding = UDim.new(0,6)
+	return f
+end
+
+local ESP_TAB = container()
+local AIM_TAB = container()
+local ADMIN_TAB = container()
+
+local function show(tab)
+	ESP_TAB.Visible = false
+	AIM_TAB.Visible = false
+	ADMIN_TAB.Visible = false
+	tab.Visible = true
+end
+
+catButton("ESP",0.18).MouseButton1Click:Connect(function() show(ESP_TAB) end)
+catButton("AIMBOT",0.28).MouseButton1Click:Connect(function() show(AIM_TAB) end)
+catButton("ADMIN",0.38).MouseButton1Click:Connect(function() show(ADMIN_TAB) end)
+
+--------------------------------------------------
+-- BUTTON MAKER
+--------------------------------------------------
+local function makeBtn(text,parent)
+	local b = Instance.new("TextButton",parent)
+	b.Size = UDim2.new(1,0,0,30)
+	b.Text = text
+	b.BackgroundColor3 = C_BTN
+	b.TextColor3 = C_TEXT
+	b.Font = Enum.Font.GothamBold
+	round(b,6)
+	return b
+end
+
+--------------------------------------------------
+-- ESP (CORRIGIDO DEFINITIVO)
+--------------------------------------------------
+local ESP = false
+local ESP_H = {}
+local ESP_B = {}
+
+local function removeESP(plr)
+	if ESP_H[plr] then ESP_H[plr]:Destroy() ESP_H[plr]=nil end
+	if ESP_B[plr] then ESP_B[plr]:Destroy() ESP_B[plr]=nil end
+end
+
+local function applyESP(plr)
+	if plr == LP or not plr.Character then return end
+	removeESP(plr)
+
+	local char = plr.Character
+	local head = char:WaitForChild("Head")
+	local hum = char:WaitForChild("Humanoid")
+
+	local h = Instance.new("Highlight")
+	h.Adornee = char
+	h.FillColor = Color3.fromRGB(255,0,0)
+	h.FillTransparency = 0.5
+	h.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+	h.Parent = gui
+	ESP_H[plr] = h
+
+	local bb = Instance.new("BillboardGui")
+	bb.Adornee = head
+	bb.Size = UDim2.new(0,120,0,45)
+	bb.AlwaysOnTop = true
+	bb.Parent = gui
+
+	local txt = Instance.new("TextLabel",bb)
+	txt.Size = UDim2.new(1,0,1,0)
+	txt.BackgroundTransparency = 1
+	txt.TextColor3 = Color3.new(1,1,1)
+	txt.Font = Enum.Font.GothamBold
+	txt.TextSize = 12
+
+	ESP_B[plr] = bb
+
+	RunService.RenderStepped:Connect(function()
+		if ESP and hum.Health > 0 then
+			local dist = (LP.Character.Head.Position - head.Position).Magnitude
+			txt.Text = plr.Name.." | "..math.floor(hum.Health).."/"..math.floor(hum.MaxHealth).." | "..math.floor(dist).."m"
+		end
+	end)
+end
+
+local function refreshESP()
+	for _,p in pairs(Players:GetPlayers()) do
+		if ESP then
+			if p.Character then applyESP(p) end
+		else
+			removeESP(p)
+		end
+	end
+end
+
+Players.PlayerAdded:Connect(function(p)
+	p.CharacterAdded:Connect(function()
+		task.wait(0.3)
+		if ESP then applyESP(p) end
+	end)
+end)
+
+for _,p in pairs(Players:GetPlayers()) do
+	p.CharacterAdded:Connect(function()
+		task.wait(0.3)
+		if ESP then applyESP(p) end
+	end)
+end
+
+makeBtn("ESP: ON / OFF",ESP_TAB).MouseButton1Click:Connect(function()
+	ESP = not ESP
+	refreshESP()
+end)
+
+--------------------------------------------------
+-- AIMBOT (INALTERADO)
+--------------------------------------------------
+local AIM = false
+local FOV = 150
+
+local circle = Drawing.new("Circle")
+circle.Color = C_ACCENT
+circle.Thickness = 2
+circle.Filled = false
+
+local function getTarget()
+	local best,dist
+	for _,p in pairs(Players:GetPlayers()) do
+		if p ~= LP and p.Character and p.Character:FindFirstChild("Head") then
+			local pos,vis = Camera:WorldToViewportPoint(p.Character.Head.Position)
+			if vis then
+				local m = (Vector2.new(pos.X,pos.Y) -
+					Vector2.new(Camera.ViewportSize.X/2,Camera.ViewportSize.Y/2)).Magnitude
+				if m < (dist or FOV) then
+					dist = m
+					best = p.Character.Head
+				end
+			end
+		end
+	end
+	return best
+end
+
+RunService.RenderStepped:Connect(function()
+	circle.Position = Vector2.new(Camera.ViewportSize.X/2,Camera.ViewportSize.Y/2)
+	circle.Radius = FOV
+	circle.Visible = AIM
+	if AIM then
+		local t = getTarget()
+		if t then
+			Camera.CFrame = Camera.CFrame:Lerp(
+				CFrame.new(Camera.CFrame.Position,t.Position),0.15)
+		end
+	end
+end)
+
+makeBtn("AIMBOT: ON / OFF",AIM_TAB).MouseButton1Click:Connect(function()
+	AIM = not AIM
+end)
+
+--------------------------------------------------
+-- ADMIN
+--------------------------------------------------
+if LP.UserId == OWNER_ID then
+	local box = Instance.new("TextBox",ADMIN_TAB)
+	box.Size = UDim2.new(1,0,0,30)
+	box.PlaceholderText = "UserId"
+	box.BackgroundColor3 = C_BTN
+	box.TextColor3 = C_TEXT
+	round(box,6)
+
+	makeBtn("BANIR",ADMIN_TAB).MouseButton1Click:Connect(function()
+		local id = tonumber(box.Text)
+		if id then Banned[id] = true end
+	end)
+
+	makeBtn("DESBANIR",ADMIN_TAB).MouseButton1Click:Connect(function()
+		local id = tonumber(box.Text)
+		if id then Banned[id] = nil end
+	end)
+end
+
+show(ESP_TAB) ---------------- ANTI SPECTATOR (FUNCIONAL) ----------------
+
+local Alert = Instance.new("TextLabel", gui)
+Alert.Size = UDim2.new(0,260,0,28)
+Alert.Position = UDim2.new(1,-270,1,-40)
+Alert.BackgroundColor3 = Color3.fromRGB(25,25,25)
+Alert.TextColor3 = Color3.fromRGB(255,80,80)
+Alert.Font = Enum.Font.GothamBold
+Alert.TextSize = 13
+Alert.Visible = false
+round(Alert,6)
+
+local watchTime = {}
+local CHECK_DISTANCE = 35
+local TIME_TO_ALERT = 3
+
+RunService.RenderStepped:Connect(function(dt)
+	if not LP.Character or not LP.Character:FindFirstChild("HumanoidRootPart") then return end
+	local myPos = LP.Character.HumanoidRootPart.Position
+	local found = false
+
+	for _,p in pairs(Players:GetPlayers()) do
+		if p ~= LP and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
+			local hrp = p.Character.HumanoidRootPart
+			local hum = p.Character:FindFirstChild("Humanoid")
+
+			local dist = (hrp.Position - myPos).Magnitude
+			local speed = hrp.Velocity.Magnitude
+
+			if dist <= CHECK_DISTANCE and speed < 2 and hum and hum.Health > 0 then
+				watchTime[p] = (watchTime[p] or 0) + dt
+
+				if watchTime[p] >= TIME_TO_ALERT then
+					Alert.Text = "👁 POSSÍVEL OBSERVADOR: "..p.Name
+					Alert.Visible = true
+					found = true
+				end
+			else
+				watchTime[p] = 0
+			end
+		end
+	end
+
+	if not found then
+		Alert.Visible = false
+	end
+end)
